@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0C0D11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Odakla">
+<title>Odakla — Derin Çalışma Stüdyosu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23C9A96A' d='M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0C0D11;
+    --ink-2:#121319;
+    --panel:#16171F;
+    --panel-2:#1C1E28;
+    --hair:rgba(242,239,233,.08);
+    --hair-2:rgba(242,239,233,.14);
+    --ivory:#F2EFE9;
+    --ivory-dim:#9A968E;
+    --gold:#C9A96A;
+    --gold-soft:rgba(201,169,106,.14);
+    --sage:#8FAF9A;
+    --serif:'Fraunces',Georgia,serif;
+    --sans:'DM Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--ink);color:var(--ivory);
+    font-family:var(--sans);font-size:15px;
+    display:flex;justify-content:center;
+  }
+  .app{
+    width:100%;max-width:430px;min-height:100dvh;
+    display:flex;flex-direction:column;position:relative;
+    background:
+      radial-gradient(520px 340px at 50% -120px, rgba(201,169,106,.10), transparent 70%),
+      var(--ink);
+  }
+
+  /* ------------ header ------------ */
+  header{padding:26px 24px 6px;display:flex;justify-content:space-between;align-items:baseline}
+  .brand{font-family:var(--serif);font-weight:400;font-size:21px;letter-spacing:.4px;display:flex;align-items:center;gap:9px}
+  .brand i{font-style:italic;color:var(--gold)}
+  .brand-star{color:var(--gold);flex-shrink:0;animation:starGlow 4s ease-in-out infinite}
+  @keyframes starGlow{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+  @media (prefers-reduced-motion:reduce){.brand-star{animation:none}}
+  .date{color:var(--ivory-dim);font-size:11.5px;letter-spacing:.6px;text-transform:uppercase}
+
+  main{flex:1;overflow-y:auto;padding:14px 24px 104px}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .eyebrow{
+    font-size:10.5px;letter-spacing:2.2px;text-transform:uppercase;
+    color:var(--gold);font-weight:500;
+  }
+
+  /* ------------ günün sözü ------------ */
+  .quote{
+    border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
+    padding:18px 2px;margin-bottom:26px;position:relative;
+  }
+  .quote-text{
+    font-family:var(--serif);font-style:italic;font-weight:300;
+    font-size:17.5px;line-height:1.55;color:var(--ivory);
+    margin-top:8px;padding-right:36px;
+  }
+  .quote-refresh{
+    position:absolute;top:16px;right:0;
+    width:30px;height:30px;border-radius:50%;
+    background:none;border:1px solid var(--hair-2);color:var(--ivory-dim);
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:.2s;
+  }
+  .quote-refresh:active{color:var(--gold);border-color:var(--gold)}
+
+  /* ------------ zamanlayıcı ------------ */
+  .timer-wrap{display:flex;flex-direction:column;align-items:center}
+  .seg{
+    display:flex;border:1px solid var(--hair-2);border-radius:999px;
+    padding:3px;margin-bottom:26px;background:var(--ink-2);
+  }
+  .seg button{
+    background:none;border:none;color:var(--ivory-dim);cursor:pointer;
+    font-family:var(--sans);font-size:12.5px;font-weight:500;letter-spacing:.3px;
+    padding:8px 16px;border-radius:999px;transition:.2s;
+  }
+  .seg button.active{background:var(--ivory);color:var(--ink);font-weight:600}
+
+  .ring-box{position:relative;width:264px;height:264px}
+  .ring-box svg{transform:rotate(-90deg)}
+  .ring-track{fill:none;stroke:var(--hair);stroke-width:1.5}
+  .ring-fill{
+    fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;
+    transition:stroke-dashoffset .5s linear, stroke .4s;
+  }
+  .ring-box.break .ring-fill{stroke:var(--sage)}
+  .tick{stroke:var(--hair-2);stroke-width:1}
+  .time-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  .time-big{
+    font-family:var(--serif);font-weight:300;font-size:64px;
+    letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1;
+  }
+  .time-sub{color:var(--ivory-dim);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;margin-top:10px}
+  .session-dots{display:flex;gap:8px;margin-top:14px}
+  .sdot{width:11px;height:11px;color:var(--hair-2);transition:.3s}
+  .sdot.on{color:var(--gold);filter:drop-shadow(0 0 4px rgba(201,169,106,.5))}
+
+  .timer-btns{display:flex;gap:14px;margin-top:26px;align-items:center}
+  .btn-primary{
+    font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:1.8px;
+    text-transform:uppercase;color:var(--ink);
+    background:var(--gold);border:none;border-radius:999px;
+    padding:16px 44px;cursor:pointer;transition:.25s;
+  }
+  .btn-primary.running{background:transparent;color:var(--ivory);border:1px solid var(--hair-2)}
+  .btn-icon{
+    width:48px;height:48px;border-radius:50%;background:none;
+    border:1px solid var(--hair-2);color:var(--ivory-dim);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* ------------ binaural ------------ */
+  .card{
+    background:var(--panel);border:1px solid var(--hair);
+    border-radius:20px;padding:20px;margin-top:30px;
+  }
+  .card-head{display:flex;justify-content:space-between;align-items:flex-start}
+  .card-title{font-family:var(--serif);font-weight:400;font-size:17px}
+  .card-desc{color:var(--ivory-dim);font-size:12px;margin-top:3px;line-height:1.5}
+
+  .switch{position:relative;width:44px;height:26px;flex-shrink:0;margin-top:2px}
+  .switch input{opacity:0;width:0;height:0}
+  .sw{
+    position:absolute;inset:0;background:var(--panel-2);
+    border:1px solid var(--hair-2);border-radius:999px;cursor:pointer;transition:.25s;
+  }
+  .sw::before{
+    content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;
+    background:var(--ivory-dim);border-radius:50%;transition:.25s;
+  }
+  .switch input:checked + .sw{background:var(--gold);border-color:var(--gold)}
+  .switch input:checked + .sw::before{transform:translateX(18px);background:var(--ink)}
+
+  .presets{display:flex;gap:8px;margin-top:18px}
+  .preset{
+    flex:1;background:var(--ink-2);border:1px solid var(--hair);
+    border-radius:14px;padding:12px 4px;text-align:center;cursor:pointer;
+    font-family:var(--sans);transition:.2s;color:var(--ivory);
+  }
+  .preset b{display:block;font-size:12.5px;font-weight:600;letter-spacing:.3px}
+  .preset small{color:var(--ivory-dim);font-size:10.5px;letter-spacing:.5px;display:block;margin-top:3px}
+  .preset.active{border-color:var(--gold);background:var(--gold-soft)}
+  .preset.active small{color:var(--gold)}
+
+  .vol-row{display:flex;align-items:center;gap:14px;margin-top:18px}
+  .vol-row svg{color:var(--ivory-dim);flex-shrink:0}
+  input[type=range]{
+    flex:1;-webkit-appearance:none;appearance:none;height:2px;
+    background:var(--hair-2);border-radius:2px;outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--ivory);cursor:pointer;border:none;
+  }
+  canvas#wave{width:100%;height:40px;margin-top:14px;display:block}
+  .hp-note{
+    color:var(--ivory-dim);font-size:11px;margin-top:12px;text-align:center;
+    letter-spacing:.3px;line-height:1.5;
+  }
+
+  /* ------------ listeler ------------ */
+  .panel-head{margin:8px 0 20px}
+  .panel-title{font-family:var(--serif);font-weight:400;font-size:24px;margin-top:6px}
+
+  .add-row{display:flex;gap:10px;margin-bottom:22px}
+  .add-row input{
+    flex:1;background:var(--panel);border:1px solid var(--hair);
+    color:var(--ivory);border-radius:14px;padding:14px 16px;
+    font-size:14.5px;font-family:var(--sans);outline:none;transition:.2s;
+  }
+  .add-row input::placeholder{color:var(--ivory-dim)}
+  .add-row input:focus{border-color:var(--gold)}
+  .add-btn{
+    background:none;border:1px solid var(--hair-2);color:var(--gold);
+    width:50px;border-radius:14px;cursor:pointer;font-size:20px;font-weight:300;
+    transition:.2s;flex-shrink:0;
+  }
+  .add-btn:active{background:var(--gold-soft)}
+  .empty{
+    color:var(--ivory-dim);font-size:13.5px;text-align:center;
+    padding:44px 20px;line-height:1.7;
+    border:1px dashed var(--hair-2);border-radius:16px;
+  }
+
+  .todo-item{
+    display:flex;align-items:center;gap:14px;
+    border-bottom:1px solid var(--hair);padding:15px 2px;
+  }
+  .check{
+    width:22px;height:22px;border-radius:50%;border:1.5px solid var(--hair-2);
+    background:none;cursor:pointer;flex-shrink:0;position:relative;transition:.2s;
+  }
+  .todo-item.done .check{background:var(--gold);border-color:var(--gold)}
+  .todo-item.done .check::after{
+    content:"";position:absolute;left:6.5px;top:3.5px;width:5px;height:9px;
+    border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);
+  }
+  .todo-text{flex:1;font-size:14.5px;line-height:1.4}
+  .todo-item.done .todo-text{color:var(--ivory-dim);text-decoration:line-through;text-decoration-color:var(--hair-2)}
+  .del{
+    background:none;border:none;color:var(--ivory-dim);cursor:pointer;
+    padding:6px;opacity:.6;font-size:15px;line-height:1;
+  }
+
+  .habit-card{border-bottom:1px solid var(--hair);padding:18px 2px}
+  .habit-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+  .habit-name{font-size:14.5px;font-weight:500;letter-spacing:.2px}
+  .streak{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--gold)}
+  .week-row{display:flex;justify-content:space-between}
+  .day{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.8px;color:var(--ivory-dim);text-transform:uppercase}
+  .dot{
+    width:30px;height:30px;border-radius:50%;
+    border:1px solid var(--hair-2);background:none;cursor:pointer;transition:.2s;position:relative;
+  }
+  .dot.on{background:var(--gold);border-color:var(--gold)}
+  .dot.on::after{
+    content:"";position:absolute;left:10.5px;top:7px;width:6px;height:11px;
+    border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);
+  }
+  .dot.today{border-color:var(--gold)}
+  .dot:disabled{opacity:.3;cursor:default}
+
+  .rem-item{
+    display:flex;align-items:center;gap:16px;
+    border-bottom:1px solid var(--hair);padding:15px 2px;
+  }
+  .rem-time{
+    font-family:var(--serif);font-weight:400;font-size:17px;
+    color:var(--gold);min-width:56px;font-variant-numeric:tabular-nums;
+  }
+  .rem-text{flex:1;font-size:14px}
+  input[type=time]{
+    background:var(--panel);border:1px solid var(--hair);color:var(--ivory);
+    border-radius:14px;padding:13px;font-family:var(--sans);font-size:14px;outline:none;
+    color-scheme:dark;
+  }
+  .rem-note{
+    color:var(--ivory-dim);font-size:11px;line-height:1.6;margin-top:22px;
+    text-align:center;letter-spacing:.3px;
+  }
+
+  /* ------------ gökyüzü & ödüller ------------ */
+  .sky-card{
+    background:
+      radial-gradient(300px 200px at 50% 0%, rgba(201,169,106,.07), transparent 70%),
+      var(--panel);
+    border:1px solid var(--hair);border-radius:20px;
+    padding:14px 10px 6px;overflow:hidden;
+  }
+  .sky-card svg{width:100%;display:block}
+  .sky-count{
+    text-align:center;color:var(--ivory-dim);font-size:11px;
+    letter-spacing:1.6px;text-transform:uppercase;padding:8px 0 12px;
+  }
+  .const-star{fill:var(--gold);filter:drop-shadow(0 0 3px rgba(201,169,106,.6))}
+  .const-dim{fill:none;stroke:rgba(242,239,233,.22);stroke-width:1}
+  .const-line{stroke:rgba(201,169,106,.45);stroke-width:1;transition:opacity .6s}
+  .const-line-dim{stroke:rgba(242,239,233,.06);stroke-width:1;stroke-dasharray:3 4}
+
+  .rw-item{border-bottom:1px solid var(--hair);padding:15px 2px}
+  .rw-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .rw-name{font-size:14.5px;font-weight:500;flex:1}
+  .rw-target{color:var(--ivory-dim);font-size:11.5px;letter-spacing:.4px;white-space:nowrap}
+  .rw-bar{height:2px;background:var(--hair-2);border-radius:2px;margin-top:12px;overflow:hidden}
+  .rw-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .6s ease}
+  .rw-claim{
+    background:var(--gold);border:none;color:var(--ink);
+    font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:1.2px;
+    text-transform:uppercase;border-radius:999px;padding:8px 16px;cursor:pointer;
+  }
+  .rw-claimed{color:var(--ivory-dim);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-style:italic;font-family:var(--serif)}
+  .rw-del{background:none;border:none;color:var(--ivory-dim);cursor:pointer;padding:4px 6px;opacity:.5;font-size:14px}
+
+  /* ------------ kutlama ------------ */
+  .celebrate{
+    position:fixed;inset:0;z-index:50;display:none;
+    align-items:center;justify-content:center;
+    background:rgba(12,13,17,.82);backdrop-filter:blur(10px);
+  }
+  .celebrate.show{display:flex;animation:fade .4s ease}
+  .cel-inner{position:relative;text-align:center;padding:40px 34px;max-width:340px}
+  .cel-star{
+    color:var(--gold);
+    animation:celPop .8s cubic-bezier(.2,1.4,.4,1) both;
+    filter:drop-shadow(0 0 18px rgba(201,169,106,.55));
+  }
+  @keyframes celPop{from{transform:scale(0) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+  .cel-title{font-family:var(--serif);font-weight:300;font-size:26px;margin-top:22px}
+  .cel-sub{color:var(--ivory-dim);font-size:13px;margin-top:8px;line-height:1.6}
+  .cel-reward{
+    margin-top:20px;padding:14px 18px;border:1px solid var(--gold);
+    border-radius:14px;background:var(--gold-soft);
+    font-family:var(--serif);font-style:italic;font-size:15px;color:var(--gold);
+    line-height:1.5;
+  }
+  .cel-btn{margin-top:26px}
+  .spark{
+    position:absolute;color:var(--gold);opacity:0;
+    animation:sparkFloat 2.4s ease-in-out infinite;
+  }
+  @keyframes sparkFloat{
+    0%{opacity:0;transform:translateY(8px) scale(.4)}
+    30%{opacity:.9}
+    100%{opacity:0;transform:translateY(-26px) scale(1)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .cel-star,.spark{animation:none;opacity:1}
+  }
+
+  /* ------------ seviye & lig ------------ */
+  .level-card{
+    background:linear-gradient(135deg, rgba(201,169,106,.12), transparent 60%),var(--panel);
+    border:1px solid var(--hair);border-radius:20px;
+    padding:18px 20px;margin-bottom:18px;
+  }
+  .level-top{display:flex;justify-content:space-between;align-items:baseline}
+  .level-name{font-family:var(--serif);font-weight:400;font-size:20px}
+  .level-name b{color:var(--gold);font-weight:400;font-style:italic}
+  .level-xp{color:var(--ivory-dim);font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+  .level-bar{height:3px;background:var(--hair-2);border-radius:3px;margin-top:14px;overflow:hidden}
+  .level-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .8s ease}
+  .level-next{color:var(--ivory-dim);font-size:11px;margin-top:8px;letter-spacing:.3px}
+
+  .lb-setup{display:flex;gap:10px;margin-bottom:18px}
+  .lb-row{
+    display:flex;align-items:center;gap:14px;
+    border-bottom:1px solid var(--hair);padding:13px 4px;
+  }
+  .lb-rank{
+    font-family:var(--serif);font-style:italic;font-size:16px;
+    color:var(--ivory-dim);min-width:22px;text-align:center;
+  }
+  .lb-row:nth-child(1) .lb-rank{color:var(--gold)}
+  .lb-name{flex:1;font-size:14.5px;font-weight:500}
+  .lb-stats{color:var(--ivory-dim);font-size:11.5px;letter-spacing:.4px;text-align:right}
+  .lb-stats b{display:block;color:var(--ivory);font-size:13px;font-weight:600;letter-spacing:0}
+  .lb-row.me{background:var(--gold-soft);border-radius:12px;border-bottom-color:transparent;padding-left:10px;padding-right:10px}
+  .lb-row.me .lb-name::after{content:" · sen";color:var(--gold);font-size:11px;font-style:italic;font-family:var(--serif)}
+  .lb-note{color:var(--ivory-dim);font-size:11px;line-height:1.6;margin-top:16px;text-align:center;letter-spacing:.3px}
+  .lb-refresh{
+    background:none;border:1px solid var(--hair-2);color:var(--ivory-dim);
+    border-radius:999px;padding:7px 16px;cursor:pointer;
+    font-family:var(--sans);font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;
+    display:block;margin:14px auto 0;
+  }
+
+  /* ------------ kartlar ------------ */
+  .study-meta{
+    display:flex;justify-content:space-between;align-items:center;
+    color:var(--ivory-dim);font-size:11px;letter-spacing:1.4px;
+    text-transform:uppercase;margin-bottom:12px;
+  }
+  .fc{
+    min-height:190px;border:1px solid var(--hair);border-radius:20px;
+    background:var(--panel);cursor:pointer;padding:28px 24px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:14px;transition:border-color .2s;
+  }
+  .fc:active{border-color:var(--hair-2)}
+  .fc-side{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ivory-dim)}
+  .fc-text{font-family:var(--serif);font-weight:300;font-size:18px;line-height:1.5}
+  .fc.back{border-color:rgba(201,169,106,.4)}
+  .fc.back .fc-text{color:var(--gold)}
+  .fc-hint{color:var(--ivory-dim);font-size:11px;text-align:center;margin-top:10px;letter-spacing:.4px}
+  .grade-row{display:flex;gap:12px;margin-top:16px}
+  .grade-row button{
+    flex:1;font-family:var(--sans);font-weight:600;font-size:12px;
+    letter-spacing:1.4px;text-transform:uppercase;border-radius:14px;
+    padding:15px 0;cursor:pointer;
+  }
+  .g-no{background:none;border:1px solid var(--hair-2);color:var(--ivory)}
+  .g-yes{background:var(--gold);border:none;color:var(--ink)}
+
+  .gen-box{margin-top:8px}
+  .gen-box textarea{
+    width:100%;min-height:88px;background:var(--panel);border:1px solid var(--hair);
+    color:var(--ivory);border-radius:14px;padding:14px 16px;resize:vertical;
+    font-family:var(--sans);font-size:14px;outline:none;line-height:1.5;
+  }
+  .gen-box textarea:focus{border-color:var(--gold)}
+  .gen-box textarea::placeholder{color:var(--ivory-dim)}
+  .gen-actions{display:flex;gap:10px;margin-top:12px}
+  .gen-photo{
+    background:none;border:1px solid var(--hair-2);color:var(--ivory-dim);
+    border-radius:14px;padding:0 16px;cursor:pointer;font-family:var(--sans);
+    font-size:12px;display:flex;align-items:center;gap:7px;
+  }
+  .gen-photo.has{color:var(--gold);border-color:var(--gold)}
+  .gen-go{
+    flex:1;background:var(--gold);border:none;color:var(--ink);
+    font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:1.4px;
+    text-transform:uppercase;border-radius:14px;padding:15px 0;cursor:pointer;
+  }
+  .gen-go:disabled{opacity:.5;cursor:wait}
+  .gen-note{color:var(--ivory-dim);font-size:11px;text-align:center;margin-top:10px;line-height:1.5}
+  .gen-err{color:#D98A93;font-size:12px;text-align:center;margin-top:10px}
+
+  .deck-item{
+    display:flex;align-items:center;gap:12px;
+    border-bottom:1px solid var(--hair);padding:12px 2px;
+  }
+  .deck-front{flex:1;font-size:13.5px;line-height:1.4}
+  .deck-box{
+    font-family:var(--serif);font-style:italic;font-size:11px;
+    color:var(--gold);white-space:nowrap;
+  }
+
+  /* ------------ nav ------------ */
+  nav{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+    width:100%;max-width:430px;
+    background:rgba(12,13,17,.88);backdrop-filter:blur(16px);
+    border-top:1px solid var(--hair);
+    display:flex;padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+  }
+  .nav-btn{
+    flex:1;background:none;border:none;color:var(--ivory-dim);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    font-family:var(--sans);font-size:8.5px;letter-spacing:.8px;
+    text-transform:uppercase;padding:4px 0;transition:.2s;
+  }
+  .nav-btn svg{width:21px;height:21px;stroke-width:1.5}
+  .nav-btn.active{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg class="brand-star" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z"/>
+      </svg>
+      odak<i>la</i>
+    </div>
+    <div class="date" id="dateLine"></div>
+  </header>
+
+  <main>
+    <!-- ============ ODAK ============ -->
+    <section class="tab-panel active" id="panel-odak">
+      <div class="quote">
+        <div class="eyebrow">Günün Sözü</div>
+        <div class="quote-text" id="quoteText"></div>
+        <button class="quote-refresh" id="quoteBtn" aria-label="Başka söz">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="seg">
+          <button class="active" data-mode="focus">Odak</button>
+          <button data-mode="short">Mola</button>
+          <button data-mode="long">Uzun Mola</button>
+        </div>
+
+        <div class="ring-box" id="ringBox">
+          <svg width="264" height="264" viewBox="0 0 264 264">
+            <g id="ticks"></g>
+            <circle class="ring-track" cx="132" cy="132" r="118"/>
+            <circle class="ring-fill" id="ringFill" cx="132" cy="132" r="118"/>
+          </svg>
+          <div class="time-center">
+            <div class="time-big" id="timeBig">25:00</div>
+            <div class="time-sub" id="timeSub">Odaklanmaya hazır</div>
+            <div class="session-dots" id="sessionDots">
+              <svg class="sdot" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z"/></svg>
+              <svg class="sdot" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z"/></svg>
+              <svg class="sdot" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z"/></svg>
+              <svg class="sdot" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-btns">
+          <button class="btn-primary" id="startBtn">Başlat</button>
+          <button class="btn-icon" id="resetBtn" aria-label="Sıfırla">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Binaural Sesler</div>
+            <div class="card-desc">Odak seansı boyunca otomatik eşlik eder</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="beatsToggle" checked>
+            <span class="sw"></span>
+          </label>
+        </div>
+
+        <div class="presets">
+          <button class="preset" data-beat="10"><b>Sakin</b><small>Alfa · 10 Hz</small></button>
+          <button class="preset active" data-beat="18"><b>Odak</b><small>Beta · 18 Hz</small></button>
+          <button class="preset" data-beat="40"><b>Derin Odak</b><small>Gama · 40 Hz</small></button>
+        </div>
+
+        <div class="vol-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+          <input type="range" id="vol" min="0" max="100" value="35">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        </div>
+
+        <canvas id="wave" width="380" height="40"></canvas>
+        <div class="hp-note">Binaural etki için kulaklık gereklidir — her kulağa farklı frekans iletilir.</div>
+      </div>
+    </section>
+
+    <!-- ============ KARTLAR ============ -->
+    <section class="tab-panel" id="panel-kartlar">
+      <div class="panel-head">
+        <div class="eyebrow">Aralıklı Tekrar</div>
+        <div class="panel-title">Kartlar</div>
+      </div>
+
+      <div id="studyArea"></div>
+
+      <div class="panel-head" style="margin-top:30px">
+        <div class="eyebrow">Yapay Zeka</div>
+        <div class="panel-title" style="font-size:21px">Kart Üret</div>
+      </div>
+      <div class="gen-box">
+        <textarea id="genInput" placeholder="Bir konu yaz (ör. ALES ardışık sayılar) ya da ders notunu buraya yapıştır — istersen fotoğraf da ekle."></textarea>
+        <div class="gen-actions">
+          <input type="file" id="genImg" accept="image/*" hidden>
+          <button class="gen-photo" id="genPhotoBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span id="genPhotoLabel">Fotoğraf</span>
+          </button>
+          <button class="gen-go" id="genGo">Kart Üret</button>
+        </div>
+        <div class="gen-err" id="genErr" style="display:none"></div>
+        <div class="gen-note">Yapay zeka metninden veya fotoğrafından soru-cevap kartları çıkarır.</div>
+        <input id="apiKey" placeholder="Claude API anahtarı (AI üretim için gerekli)" style="width:100%;margin-top:10px;background:var(--panel);border:1px solid var(--hair);color:var(--ivory);border-radius:14px;padding:12px 14px;font-size:12px;font-family:var(--sans);outline:none">
+        <div class="gen-note">Anahtar yalnızca bu cihazda saklanır. console.anthropic.com adresinden alabilirsin.</div>
+      </div>
+
+      <div class="panel-head" style="margin-top:30px">
+        <div class="eyebrow">Destem</div>
+        <div class="panel-title" style="font-size:21px" id="deckTitle">Tüm Kartlar</div>
+      </div>
+      <div id="deckList"></div>
+    </section>
+
+    <!-- ============ GÖREVLER ============ -->
+    <section class="tab-panel" id="panel-gorev">
+      <div class="panel-head">
+        <div class="eyebrow">Bugün</div>
+        <div class="panel-title">Görevler</div>
+      </div>
+      <div class="add-row">
+        <input id="todoInput" placeholder="Yeni görev ekle" maxlength="80">
+        <button class="add-btn" id="todoAdd">+</button>
+      </div>
+      <div id="todoList"></div>
+    </section>
+
+    <!-- ============ ALIŞKANLIK ============ -->
+    <section class="tab-panel" id="panel-aliskanlik">
+      <div class="panel-head">
+        <div class="eyebrow">Bu Hafta</div>
+        <div class="panel-title">Alışkanlıklar</div>
+      </div>
+      <div class="add-row">
+        <input id="habitInput" placeholder="Yeni alışkanlık ekle" maxlength="40">
+        <button class="add-btn" id="habitAdd">+</button>
+      </div>
+      <div id="habitList"></div>
+    </section>
+
+    <!-- ============ HATIRLATICI ============ -->
+    <section class="tab-panel" id="panel-hatirlatici">
+      <div class="panel-head">
+        <div class="eyebrow">Planlı</div>
+        <div class="panel-title">Hatırlatıcılar</div>
+      </div>
+      <div class="add-row">
+        <input type="time" id="remTime" value="09:00">
+        <input id="remInput" placeholder="Ne hatırlatayım?" maxlength="60">
+        <button class="add-btn" id="remAdd">+</button>
+      </div>
+      <div id="remList"></div>
+      <div class="rem-note">Prototipte hatırlatıcılar yalnızca bu sayfa açıkken sesli uyarı verir.<br>Gerçek uygulamada telefon bildirimi olarak gelecektir.</div>
+    </section>
+    <!-- ============ GÖKYÜZÜ ============ -->
+    <section class="tab-panel" id="panel-gokyuzu">
+      <div class="panel-head">
+        <div class="eyebrow">Yolculuğun</div>
+        <div class="panel-title" style="font-size:21px">Seviyen</div>
+      </div>
+      <div class="level-card">
+        <div class="level-top">
+          <div class="level-name" id="levelName"></div>
+          <div class="level-xp" id="levelXp"></div>
+        </div>
+        <div class="level-bar"><div class="level-fill" id="levelFill"></div></div>
+        <div class="level-next" id="levelNext"></div>
+      </div>
+
+      <div class="panel-head">
+        <div class="eyebrow">Bu Haftanın Takımyıldızı</div>
+        <div class="panel-title" id="constName"></div>
+      </div>
+      <div class="sky-card">
+        <svg id="skySvg" viewBox="0 0 320 230"></svg>
+        <div class="sky-count" id="skyCount"></div>
+      </div>
+
+      <div class="panel-head" style="margin-top:30px">
+        <div class="eyebrow">Kendine Söz Ver</div>
+        <div class="panel-title" style="font-size:21px">Gerçek Ödüllerim</div>
+      </div>
+      <div class="add-row">
+        <input id="rwName" placeholder="Ödül (ör. kahve molası)" maxlength="40">
+        <input id="rwTarget" type="number" min="1" max="20" value="3" style="flex:none;width:66px;text-align:center">
+        <button class="add-btn" id="rwAdd">+</button>
+      </div>
+      <div id="rwList"></div>
+
+      <div class="panel-head" style="margin-top:30px">
+        <div class="eyebrow">Rekabet</div>
+        <div class="panel-title" style="font-size:21px">Arkadaş Ligi</div>
+      </div>
+      <div class="lb-setup add-row" id="lbSetup">
+        <input id="lbName" placeholder="Ligdeki adın" maxlength="20">
+        <button class="add-btn" id="lbJoin" style="width:auto;padding:0 18px;font-size:13px;letter-spacing:1px">Katıl</button>
+      </div>
+      <div id="lbList"></div>
+      <button class="lb-refresh" id="lbRefresh">Tabloyu Yenile</button>
+      <div class="lb-note">Kişisel sürümde örnek lig gösterilir —<br>canlı arkadaş ligi Expo sürümüyle gelecek.</div>
+    </section>
+  </main>
+
+  <!-- kutlama -->
+  <div class="celebrate" id="celebrate">
+    <div class="cel-inner">
+      <svg class="spark" style="top:14%;left:12%;animation-delay:0s" width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z"/></svg>
+      <svg class="spark" style="top:8%;right:16%;animation-delay:.5s" width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z"/></svg>
+      <svg class="spark" style="top:34%;left:4%;animation-delay:1s" width="7" height="7" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z"/></svg>
+      <svg class="spark" style="top:30%;right:6%;animation-delay:1.5s" width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z"/></svg>
+      <svg class="cel-star" width="58" height="58" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z"/></svg>
+      <div class="cel-title">Seans tamamlandı</div>
+      <div class="cel-sub" id="celSub">Gökyüzüne bir yıldız eklendi</div>
+      <div class="cel-reward" id="celReward" style="display:none"></div>
+      <button class="btn-primary cel-btn" id="celClose">Devam</button>
+    </div>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" data-tab="odak">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+      Odak
+    </button>
+    <button class="nav-btn" data-tab="kartlar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2"/></svg>
+      Kartlar
+    </button>
+    <button class="nav-btn" data-tab="gorev">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+      Görevler
+    </button>
+    <button class="nav-btn" data-tab="aliskanlik">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4-4 6-4 10a4 4 0 0 0 8 0c0-1.5-.5-2.5-1-3.5-1.5 1-2 2-2 3.5"/><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-2-5"/><path d="M12 22a7 7 0 0 1-7-7c0-2 1-3.9 2-5"/></svg>
+      Alışkanlık
+    </button>
+    <button class="nav-btn" data-tab="gokyuzu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+      Gökyüzü
+    </button>
+    <button class="nav-btn" data-tab="hatirlatici">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      Hatırlatıcı
+    </button>
+  </nav>
+</div>
+
+<script>
+/* ---------- tarih ---------- */
+const gunler=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const aylar=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const now=new Date();
+document.getElementById("dateLine").textContent=
+  `${now.getDate()} ${aylar[now.getMonth()]} · ${gunler[now.getDay()]}`;
+
+/* ---------- saat işaretleri ---------- */
+const ticksG=document.getElementById("ticks");
+for(let i=0;i<60;i++){
+  const a=i/60*2*Math.PI;
+  const r1=126,r2=i%15===0?121:124;
+  const l=document.createElementNS("http://www.w3.org/2000/svg","line");
+  l.setAttribute("x1",132+r1*Math.cos(a));l.setAttribute("y1",132+r1*Math.sin(a));
+  l.setAttribute("x2",132+r2*Math.cos(a));l.setAttribute("y2",132+r2*Math.sin(a));
+  l.setAttribute("class","tick");
+  ticksG.appendChild(l);
+}
+
+/* ---------- günün sözü ---------- */
+const quotes=[
+  "Bugün attığın küçük adım, yarın gurur duyacağın yol olur.",
+  "Odaklandığın şey büyür; dikkatini nereye verdiğine dikkat et.",
+  "Mükemmel anı bekleme, anı mükemmelleştir.",
+  "Disiplin, motivasyonun bittiği yerde başlar.",
+  "Yirmi beş dakika tam odak, sekiz saat dağınık çalışmadan değerlidir.",
+  "Başarı, her gün tekrarlanan küçük çabaların toplamıdır.",
+  "Kendine yatırdığın hiçbir dakika boşa gitmez.",
+  "Zor olduğu için başlamıyorsun; başlamadığın için zor.",
+  "Bir yıl sonra, bugün başlamış olmayı dileyeceksin.",
+  "Yorulduğunda dinlen, ama vazgeçme.",
+  "Hedefine giden yol, bugünkü tek bir seanstan geçiyor.",
+  "Küçük ilerleme de ilerlemedir; devam et.",
+  "Konfor alanının bittiği yerde gelişim başlar.",
+  "En verimli gün, ertelemeyi bıraktığın gündür.",
+  "Sessizlik ve odak, zihnin en güçlü iki aracıdır."
+];
+const dayOfYear=Math.floor((now-new Date(now.getFullYear(),0,0))/86400000);
+let quoteIdx=dayOfYear%quotes.length;
+const quoteText=document.getElementById("quoteText");
+function showQuote(){quoteText.textContent=quotes[quoteIdx];}
+showQuote();
+document.getElementById("quoteBtn").onclick=()=>{quoteIdx=(quoteIdx+1)%quotes.length;showQuote();};
+
+/* ---------- sekmeler ---------- */
+document.querySelectorAll(".nav-btn").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById("panel-"+b.dataset.tab).classList.add("active");
+  };
+});
+
+/* ---------- pomodoro ---------- */
+const DUR={focus:25*60,short:5*60,long:15*60};
+const SUB={focus:"Odak seansı",short:"Kısa mola",long:"Uzun mola"};
+let mode="focus",remaining=DUR.focus,total=DUR.focus,running=false,tick=null,pomos=0;
+
+const ringFill=document.getElementById("ringFill");
+const CIRC=2*Math.PI*118;
+ringFill.style.strokeDasharray=CIRC;
+ringFill.style.strokeDashoffset=0;
+
+const timeBig=document.getElementById("timeBig");
+const timeSub=document.getElementById("timeSub");
+const startBtn=document.getElementById("startBtn");
+const ringBox=document.getElementById("ringBox");
+const sdots=document.querySelectorAll(".sdot");
+
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function paint(){
+  timeBig.textContent=fmt(remaining);
+  ringFill.style.strokeDashoffset=CIRC*(1-remaining/total);
+  sdots.forEach((d,i)=>d.classList.toggle("on",i<pomos%4||(pomos>0&&pomos%4===0)));
+}
+function setMode(m){
+  mode=m;total=DUR[m];remaining=total;
+  timeSub.textContent=running?SUB[m]:(m==="focus"?"Odaklanmaya hazır":SUB[m]);
+  ringBox.classList.toggle("break",m!=="focus");
+  document.querySelectorAll(".seg button").forEach(p=>p.classList.toggle("active",p.dataset.mode===m));
+  paint();
+}
+document.querySelectorAll(".seg button").forEach(p=>{
+  p.onclick=()=>{stopTimer();setMode(p.dataset.mode);};
+});
+function startTimer(){
+  running=true;
+  startBtn.textContent="Duraklat";
+  startBtn.classList.add("running");
+  timeSub.textContent=SUB[mode];
+  if(mode==="focus"&&beatsToggle.checked) startBeats();
+  tick=setInterval(()=>{remaining--;paint();if(remaining<=0)finishSession();},1000);
+}
+function stopTimer(){
+  running=false;clearInterval(tick);
+  startBtn.textContent="Başlat";
+  startBtn.classList.remove("running");
+  stopBeats();
+}
+function finishSession(){
+  stopTimer();chime();
+  if(mode==="focus"){
+    pomos++;
+    const oldLevel=levelOf(xp);
+    xp+=XP_PER_SESSION;
+    if(pomos%4===0)xp+=XP_SET_BONUS;
+    const leveledUp=levelOf(xp)>oldLevel;
+    renderSky();
+    renderRewards();
+    renderLevel();
+    saveMe().then(renderLeague);
+    showCelebrate(leveledUp);
+    setMode(pomos%4===0?"long":"short");
+    timeSub.textContent="Seans tamamlandı";
+  }else{
+    setMode("focus");
+    timeSub.textContent="Mola bitti";
+  }
+  paint();
+}
+startBtn.onclick=()=>running?stopTimer():startTimer();
+document.getElementById("resetBtn").onclick=()=>{stopTimer();setMode(mode);};
+paint();
+
+/* ---------- ses ---------- */
+let actx=null;
+function audio(){
+  if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==="suspended") actx.resume();
+  return actx;
+}
+function chime(){
+  const c=audio(),t=c.currentTime;
+  [523.25,659.25,783.99].forEach((f,i)=>{
+    const o=c.createOscillator(),g=c.createGain();
+    o.frequency.value=f;o.type="sine";
+    g.gain.setValueAtTime(0,t+i*.2);
+    g.gain.linearRampToValueAtTime(.2,t+i*.2+.04);
+    g.gain.exponentialRampToValueAtTime(.001,t+i*.2+.8);
+    o.connect(g).connect(c.destination);
+    o.start(t+i*.2);o.stop(t+i*.2+.9);
+  });
+}
+
+/* ---------- binaural ---------- */
+const BASE=200;
+let beat=18,oscL=null,oscR=null,gainNode=null;
+const beatsToggle=document.getElementById("beatsToggle");
+const volSlider=document.getElementById("vol");
+
+function startBeats(){
+  stopBeats();
+  const c=audio();
+  gainNode=c.createGain();
+  gainNode.gain.value=0;
+  gainNode.connect(c.destination);
+  gainNode.gain.linearRampToValueAtTime(volSlider.value/100*.28,c.currentTime+1.5);
+  const panL=c.createStereoPanner();panL.pan.value=-1;
+  const panR=c.createStereoPanner();panR.pan.value=1;
+  oscL=c.createOscillator();oscL.type="sine";oscL.frequency.value=BASE;
+  oscR=c.createOscillator();oscR.type="sine";oscR.frequency.value=BASE+beat;
+  oscL.connect(panL).connect(gainNode);
+  oscR.connect(panR).connect(gainNode);
+  oscL.start();oscR.start();
+  waveOn=true;
+}
+function stopBeats(){
+  if(oscL){try{oscL.stop();oscR.stop();}catch(e){}}
+  oscL=oscR=null;
+  if(gainNode){gainNode.disconnect();gainNode=null;}
+  waveOn=false;
+}
+volSlider.oninput=()=>{if(gainNode)gainNode.gain.value=volSlider.value/100*.28;};
+beatsToggle.onchange=()=>{
+  if(!beatsToggle.checked)stopBeats();
+  else if(running&&mode==="focus")startBeats();
+};
+document.querySelectorAll(".preset").forEach(p=>{
+  p.onclick=()=>{
+    document.querySelectorAll(".preset").forEach(x=>x.classList.remove("active"));
+    p.classList.add("active");
+    beat=Number(p.dataset.beat);
+    if(oscR)oscR.frequency.setValueAtTime(BASE+beat,audio().currentTime);
+  };
+});
+
+/* ---------- dalga ---------- */
+const cv=document.getElementById("wave"),cx=cv.getContext("2d");
+let waveOn=false,phase=0;
+function drawWave(){
+  const w=cv.width,h=cv.height;
+  cx.clearRect(0,0,w,h);
+  cx.lineWidth=1.2;
+  cx.strokeStyle=waveOn?"#C9A96A":"rgba(242,239,233,.14)";
+  cx.beginPath();
+  const amp=waveOn?h*.30:h*.08;
+  for(let x=0;x<=w;x+=3){
+    const y=h/2+Math.sin(x*.045+phase)*amp*Math.sin(x*.006+phase*.3);
+    x===0?cx.moveTo(x,y):cx.lineTo(x,y);
+  }
+  cx.stroke();
+  phase+=waveOn?(.04+beat*.004):.006;
+  requestAnimationFrame(drawWave);
+}
+drawWave();
+
+/* ---------- görevler ---------- */
+let todos=[
+  {t:"Regression senaryolarını gözden geçir",d:false},
+  {t:"30 dk ALES çalış",d:false}
+];
+const todoList=document.getElementById("todoList");
+function renderTodos(){
+  todoList.innerHTML="";
+  if(!todos.length){
+    todoList.innerHTML='<div class="empty">Henüz görev yok.<br>İlk görevini ekle ve bir odak seansı başlat.</div>';
+    return;
+  }
+  todos.forEach((td,i)=>{
+    const el=document.createElement("div");
+    el.className="todo-item"+(td.d?" done":"");
+    el.innerHTML=`<button class="check"></button><span class="todo-text"></span><button class="del">×</button>`;
+    el.querySelector(".todo-text").textContent=td.t;
+    el.querySelector(".check").onclick=()=>{td.d=!td.d;renderTodos();};
+    el.querySelector(".del").onclick=()=>{todos.splice(i,1);renderTodos();};
+    todoList.appendChild(el);
+  });
+}
+function addTodo(){
+  const v=document.getElementById("todoInput").value.trim();
+  if(!v)return;
+  todos.unshift({t:v,d:false});
+  document.getElementById("todoInput").value="";
+  renderTodos();
+}
+document.getElementById("todoAdd").onclick=addTodo;
+document.getElementById("todoInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTodo();});
+renderTodos();
+
+/* ---------- alışkanlıklar ---------- */
+const todayIdx=(now.getDay()+6)%7;
+const dayShort=["Pt","Sa","Ça","Pe","Cu","Ct","Pz"];
+let habits=[
+  {n:"İngilizce çalış",w:[0,0,0,0,0,0,0]},
+  {n:"Cilt bakımı rutini",w:[0,0,0,0,0,0,0]},
+  {n:"ALES soru çöz",w:[0,0,0,0,0,0,0]}
+];
+const habitList=document.getElementById("habitList");
+function streakOf(w){let s=0;for(let i=todayIdx;i>=0;i--){if(w[i])s++;else break;}return s;}
+function renderHabits(){
+  habitList.innerHTML="";
+  if(!habits.length){
+    habitList.innerHTML='<div class="empty">Alışkanlık ekleyerek başla —<br>her gün işaretle, seriyi koru.</div>';
+    return;
+  }
+  habits.forEach((hb,i)=>{
+    const card=document.createElement("div");
+    card.className="habit-card";
+    const st=streakOf(hb.w);
+    card.innerHTML=`<div class="habit-top"><span class="habit-name"></span>
+      <span class="streak">${st>0?st+" günlük seri":"henüz seri yok"}</span></div>
+      <div class="week-row"></div>`;
+    card.querySelector(".habit-name").textContent=hb.n;
+    const row=card.querySelector(".week-row");
+    dayShort.forEach((d,di)=>{
+      const wrap=document.createElement("div");
+      wrap.className="day";
+      const dot=document.createElement("button");
+      dot.className="dot"+(hb.w[di]?" on":"")+(di===todayIdx?" today":"");
+      dot.disabled=di>todayIdx;
+      dot.onclick=()=>{hb.w[di]=!hb.w[di];renderHabits();};
+      wrap.appendChild(dot);
+      wrap.insertAdjacentHTML("beforeend",d);
+      row.appendChild(wrap);
+    });
+    habitList.appendChild(card);
+  });
+}
+function addHabit(){
+  const v=document.getElementById("habitInput").value.trim();
+  if(!v)return;
+  habits.push({n:v,w:[0,0,0,0,0,0,0]});
+  document.getElementById("habitInput").value="";
+  renderHabits();
+}
+document.getElementById("habitAdd").onclick=addHabit;
+document.getElementById("habitInput").addEventListener("keydown",e=>{if(e.key==="Enter")addHabit();});
+renderHabits();
+
+/* ---------- hatırlatıcılar ---------- */
+let rems=[{h:"08:00",t:"İngilizce çalışma zamanı"}];
+const remList=document.getElementById("remList");
+let fired={};
+function renderRems(){
+  remList.innerHTML="";
+  if(!rems.length){
+    remList.innerHTML='<div class="empty">Hatırlatıcı yok.<br>Saat seç, notunu yaz, ekle.</div>';
+    return;
+  }
+  rems.sort((a,b)=>a.h.localeCompare(b.h));
+  rems.forEach((r,i)=>{
+    const el=document.createElement("div");
+    el.className="rem-item";
+    el.innerHTML=`<span class="rem-time">${r.h}</span><span class="rem-text"></span><button class="del">×</button>`;
+    el.querySelector(".rem-text").textContent=r.t;
+    el.querySelector(".del").onclick=()=>{rems.splice(i,1);renderRems();};
+    remList.appendChild(el);
+  });
+}
+function addRem(){
+  const t=document.getElementById("remInput").value.trim();
+  const h=document.getElementById("remTime").value;
+  if(!t||!h)return;
+  rems.push({h,t});
+  document.getElementById("remInput").value="";
+  renderRems();
+}
+document.getElementById("remAdd").onclick=addRem;
+document.getElementById("remInput").addEventListener("keydown",e=>{if(e.key==="Enter")addRem();});
+setInterval(()=>{
+  const d=new Date();
+  const hh=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  rems.forEach(r=>{
+    if(r.h===hh&&!fired[r.h+r.t]){fired[r.h+r.t]=true;chime();alert("Hatırlatıcı: "+r.t);}
+  });
+},15000);
+renderRems();
+
+/* ---------- takımyıldız ---------- */
+const CONSTS=[
+  {name:"Kuğu",
+   pts:[[160,25],[160,72],[160,118],[150,162],[142,198],[100,100],[52,80],[220,100],[268,80]],
+   edges:[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[2,7],[7,8]]},
+  {name:"Yedi Kız Kardeş",
+   pts:[[110,78],[152,55],[196,72],[228,106],[202,145],[152,156],[112,122]],
+   edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0]]},
+  {name:"Çoban",
+   pts:[[160,28],[116,92],[204,92],[136,162],[184,162],[160,205]],
+   edges:[[0,1],[0,2],[1,2],[1,3],[2,4],[3,5],[4,5]]}
+];
+function weekNum(d){
+  const s=new Date(d.getFullYear(),0,1);
+  return Math.floor(((d-s)/86400000+s.getDay())/7);
+}
+const CONST=CONSTS[weekNum(now)%CONSTS.length];
+document.getElementById("constName").textContent=CONST.name;
+
+const skySvg=document.getElementById("skySvg");
+const skyCount=document.getElementById("skyCount");
+const STAR_PATH="M12 1.8l2.4 7.3 7.8 2.9-7.8 2.9L12 22.2l-2.4-7.3-7.8-2.9 7.8-2.9z";
+const NS="http://www.w3.org/2000/svg";
+
+function renderSky(){
+  skySvg.innerHTML="";
+  const lit=Math.min(pomos,CONST.pts.length);
+  // arka plan tozu
+  for(let i=0;i<26;i++){
+    const c=document.createElementNS(NS,"circle");
+    const seed=Math.sin(i*127.1)*43758.5453;
+    c.setAttribute("cx",(seed-Math.floor(seed))*320);
+    const seed2=Math.sin(i*311.7)*43758.5453;
+    c.setAttribute("cy",(seed2-Math.floor(seed2))*230);
+    c.setAttribute("r",Math.abs(Math.sin(i))*.9+.3);
+    c.setAttribute("fill","rgba(242,239,233,.18)");
+    skySvg.appendChild(c);
+  }
+  // çizgiler
+  CONST.edges.forEach(([a,b])=>{
+    const l=document.createElementNS(NS,"line");
+    l.setAttribute("x1",CONST.pts[a][0]);l.setAttribute("y1",CONST.pts[a][1]);
+    l.setAttribute("x2",CONST.pts[b][0]);l.setAttribute("y2",CONST.pts[b][1]);
+    l.setAttribute("class",(a<lit&&b<lit)?"const-line":"const-line-dim");
+    skySvg.appendChild(l);
+  });
+  // yıldızlar
+  CONST.pts.forEach((p,i)=>{
+    if(i<lit){
+      const g=document.createElementNS(NS,"g");
+      g.setAttribute("transform",`translate(${p[0]-7},${p[1]-7}) scale(0.58)`);
+      const s=document.createElementNS(NS,"path");
+      s.setAttribute("d",STAR_PATH);
+      s.setAttribute("class","const-star");
+      g.appendChild(s);
+      skySvg.appendChild(g);
+    }else{
+      const c=document.createElementNS(NS,"circle");
+      c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);c.setAttribute("r",3);
+      c.setAttribute("class","const-dim");
+      skySvg.appendChild(c);
+    }
+  });
+  skyCount.textContent=lit>=CONST.pts.length
+    ? CONST.name+" tamamlandı"
+    : lit+" / "+CONST.pts.length+" yıldız";
+}
+renderSky();
+
+/* ---------- gerçek ödüller ---------- */
+let rewards=[
+  {n:"Kahve molası",target:3,claimed:false},
+  {n:"Bir bölüm dizi",target:6,claimed:false}
+];
+const rwList=document.getElementById("rwList");
+function renderRewards(){
+  rwList.innerHTML="";
+  if(!rewards.length){
+    rwList.innerHTML='<div class="empty">Kendine bir söz ver —<br>ör. 3 seans tamamla, kahve molası kazan.</div>';
+    return;
+  }
+  rewards.forEach((r,i)=>{
+    const pct=Math.min(100,pomos/r.target*100);
+    const ready=!r.claimed&&pomos>=r.target;
+    const el=document.createElement("div");
+    el.className="rw-item";
+    el.innerHTML=`<div class="rw-top">
+        <span class="rw-name"></span>
+        ${r.claimed?'<span class="rw-claimed">kullanıldı</span>'
+          :ready?'<button class="rw-claim">Kullan</button>'
+          :`<span class="rw-target">${Math.min(pomos,r.target)} / ${r.target} seans</span>`}
+        <button class="rw-del">×</button>
+      </div>
+      <div class="rw-bar"><div class="rw-fill" style="width:${r.claimed?100:pct}%;${r.claimed?'opacity:.25':''}"></div></div>`;
+    el.querySelector(".rw-name").textContent=r.n;
+    const cl=el.querySelector(".rw-claim");
+    if(cl)cl.onclick=()=>{r.claimed=true;renderRewards();};
+    el.querySelector(".rw-del").onclick=()=>{rewards.splice(i,1);renderRewards();};
+    rwList.appendChild(el);
+  });
+}
+function addReward(){
+  const n=document.getElementById("rwName").value.trim();
+  const t=parseInt(document.getElementById("rwTarget").value,10);
+  if(!n||!t||t<1)return;
+  rewards.push({n,target:t,claimed:false});
+  document.getElementById("rwName").value="";
+  renderRewards();
+}
+document.getElementById("rwAdd").onclick=addReward;
+document.getElementById("rwName").addEventListener("keydown",e=>{if(e.key==="Enter")addReward();});
+renderRewards();
+
+/* ---------- kutlama ---------- */
+const celebrate=document.getElementById("celebrate");
+const celSub=document.getElementById("celSub");
+const celReward=document.getElementById("celReward");
+function showCelebrate(leveledUp){
+  const lit=Math.min(pomos,CONST.pts.length);
+  const gained=XP_PER_SESSION+(pomos%4===0?XP_SET_BONUS:0);
+  if(leveledUp){
+    document.querySelector(".cel-title").textContent="Seviye atladın";
+    celSub.textContent="Yeni rütben: "+LEVELS[levelOf(xp)].name+" · +"+gained+" XP";
+  }else{
+    document.querySelector(".cel-title").textContent="Seans tamamlandı";
+    celSub.textContent=(lit>=CONST.pts.length
+      ? CONST.name+" takımyıldızın tamamlandı"
+      : "Gökyüzüne bir yıldız eklendi · "+lit+" / "+CONST.pts.length)
+      +" · +"+gained+" XP";
+  }
+  const earned=rewards.filter(r=>!r.claimed&&pomos>=r.target&&pomos-1<r.target);
+  if(earned.length){
+    celReward.style.display="block";
+    celReward.textContent="Ödülünü hak ettin: "+earned.map(r=>r.n).join(", ");
+  }else{
+    celReward.style.display="none";
+  }
+  celebrate.classList.add("show");
+}
+document.getElementById("celClose").onclick=()=>celebrate.classList.remove("show");
+
+/* ---------- seviyeler ---------- */
+const LEVELS=[
+  {name:"Yıldız Tozu",xp:0},
+  {name:"Göktaşı",xp:30},
+  {name:"Kuyruklu Yıldız",xp:80},
+  {name:"Ay",xp:160},
+  {name:"Gezegen",xp:280},
+  {name:"Yıldız",xp:450},
+  {name:"Süpernova",xp:700},
+  {name:"Galaksi",xp:1000}
+];
+const XP_PER_SESSION=10;
+const XP_SET_BONUS=15; // 4'lük set tamamlama bonusu
+let xp=0;
+function levelOf(x){
+  let li=0;
+  LEVELS.forEach((l,i)=>{if(x>=l.xp)li=i;});
+  return li;
+}
+function renderLevel(){
+  const li=levelOf(xp);
+  const cur=LEVELS[li],next=LEVELS[li+1];
+  document.getElementById("levelName").innerHTML=
+    `Seviye ${li+1} · <b>${cur.name}</b>`;
+  document.getElementById("levelXp").textContent=xp+" XP";
+  if(next){
+    const pct=(xp-cur.xp)/(next.xp-cur.xp)*100;
+    document.getElementById("levelFill").style.width=pct+"%";
+    document.getElementById("levelNext").textContent=
+      (next.xp-xp)+" XP sonra: "+next.name;
+  }else{
+    document.getElementById("levelFill").style.width="100%";
+    document.getElementById("levelNext").textContent="En yüksek seviyedesin.";
+  }
+}
+renderLevel();
+
+/* ---------- arkadaş ligi ---------- */
+let myName=null;
+let lbFallback=false;
+const lbList=document.getElementById("lbList");
+const lbSetup=document.getElementById("lbSetup");
+const demoLeague=[
+  {name:"Duygu",sessions:5,xp:50},
+  {name:"Buket",sessions:3,xp:30}
+];
+function keyOf(n){return "lb:"+n.toLowerCase().replace(/[^a-z0-9çğıöşü]/gi,"_");}
+
+async function loadMe(){
+  try{
+    const r=await window.storage.get("me");
+    if(r&&r.value){
+      const me=JSON.parse(r.value);
+      myName=me.name;xp=me.xp||0;pomos=me.sessions||0;
+      lbSetup.style.display="none";
+      renderLevel();renderSky();renderRewards();paint();
+    }
+  }catch(e){/* ilk ziyaret */}
+}
+async function saveMe(){
+  if(!myName)return;
+  const me={name:myName,sessions:pomos,xp:xp,updated:Date.now()};
+  try{
+    await window.storage.set("me",JSON.stringify(me));
+    await window.storage.set(keyOf(myName),JSON.stringify(me),true);
+  }catch(e){lbFallback=true;}
+}
+async function renderLeague(){
+  let rows=[];
+  try{
+    const res=await window.storage.list("lb:",true);
+    for(const k of (res?.keys||[])){
+      try{
+        const r=await window.storage.get(k,true);
+        if(r&&r.value)rows.push(JSON.parse(r.value));
+      }catch(e){}
+    }
+  }catch(e){lbFallback=true;}
+  if(lbFallback||!rows.length){
+    rows=[...demoLeague];
+    if(myName)rows.push({name:myName,sessions:pomos,xp:xp});
+  }
+  rows.sort((a,b)=>b.sessions-a.sessions||b.xp-a.xp);
+  lbList.innerHTML="";
+  if(!rows.length){
+    lbList.innerHTML='<div class="empty">Lige adınla katıl,<br>ilk sırayı kap.</div>';
+    return;
+  }
+  rows.forEach((r,i)=>{
+    const el=document.createElement("div");
+    el.className="lb-row"+(myName&&r.name===myName?" me":"");
+    el.innerHTML=`<span class="lb-rank">${i+1}</span>
+      <span class="lb-name"></span>
+      <span class="lb-stats"><b>${r.sessions} seans</b>${r.xp||0} XP</span>`;
+    el.querySelector(".lb-name").textContent=r.name;
+    lbList.appendChild(el);
+  });
+  if(lbFallback){
+    lbList.insertAdjacentHTML("beforeend",
+      '<div class="lb-note">Örnek lig gösteriliyor — canlı lig, uygulama yayınlanınca aktifleşir.</div>');
+  }
+}
+document.getElementById("lbJoin").onclick=async()=>{
+  const n=document.getElementById("lbName").value.trim();
+  if(!n)return;
+  myName=n;
+  lbSetup.style.display="none";
+  await saveMe();
+  renderLeague();
+};
+document.getElementById("lbRefresh").onclick=renderLeague;
+loadMe().then(renderLeague);
+
+/* ---------- kartlar: aralıklı tekrar ---------- */
+const INTERVALS=[1,3,7,16]; // gün (kutu 1-4)
+let deck=[
+  {f:"Ardışık üç çift sayının toplamı 42 ise en küçüğü kaçtır?",b:"12",box:1,due:Date.now()},
+  {f:"'Ancak' bağlacı cümleye hangi anlamı katar?",b:"Karşıtlık / sınırlama",box:1,due:Date.now()},
+  {f:"İngilizce: 'postpone' ne demek?",b:"Ertelemek",box:1,due:Date.now()}
+];
+let currentCard=null,flipped=false;
+const studyArea=document.getElementById("studyArea");
+const deckList=document.getElementById("deckList");
+
+function dueCards(){return deck.filter(c=>c.due<=Date.now());}
+
+function renderStudy(){
+  const due=dueCards();
+  if(!due.length){
+    studyArea.innerHTML='<div class="empty">Bugünlük kartların bitti.<br>Yeni kart üret ya da yarını bekle.</div>';
+    currentCard=null;
+    renderDeck();
+    return;
+  }
+  if(!currentCard||currentCard.due>Date.now())currentCard=due[0];
+  flipped=false;
+  paintCard(due.length);
+}
+function paintCard(remaining){
+  studyArea.innerHTML=`
+    <div class="study-meta"><span>${remaining} kart bekliyor</span><span>Kutu ${currentCard.box}</span></div>
+    <div class="fc${flipped?" back":""}" id="fcCard">
+      <div class="fc-side">${flipped?"Cevap":"Soru"}</div>
+      <div class="fc-text"></div>
+    </div>
+    ${flipped
+      ?'<div class="grade-row"><button class="g-no" id="gNo">Bilemedim</button><button class="g-yes" id="gYes">Bildim</button></div>'
+      :'<div class="fc-hint">Cevabı görmek için karta dokun</div>'}`;
+  studyArea.querySelector(".fc-text").textContent=flipped?currentCard.b:currentCard.f;
+  document.getElementById("fcCard").onclick=()=>{
+    if(!flipped){flipped=true;paintCard(remaining);}
+  };
+  if(flipped){
+    document.getElementById("gNo").onclick=()=>grade(false);
+    document.getElementById("gYes").onclick=()=>grade(true);
+  }
+}
+function grade(ok){
+  if(ok){
+    currentCard.box=Math.min(4,currentCard.box+1);
+    currentCard.due=Date.now()+INTERVALS[currentCard.box-1]*86400000;
+    xp+=1;renderLevel();
+  }else{
+    currentCard.box=1;
+    currentCard.due=Date.now(); // bu oturumda tekrar gelsin
+    deck.push(deck.splice(deck.indexOf(currentCard),1)[0]); // sıranın sonuna
+  }
+  currentCard=null;
+  renderStudy();
+}
+function renderDeck(){
+  document.getElementById("deckTitle").textContent="Tüm Kartlar · "+deck.length;
+  deckList.innerHTML="";
+  if(!deck.length){
+    deckList.innerHTML='<div class="empty">Deste boş —<br>yukarıdan yapay zekaya kart ürettir.</div>';
+    return;
+  }
+  deck.forEach((c,i)=>{
+    const el=document.createElement("div");
+    el.className="deck-item";
+    el.innerHTML=`<span class="deck-front"></span>
+      <span class="deck-box">kutu ${c.box}</span>
+      <button class="del">×</button>`;
+    el.querySelector(".deck-front").textContent=c.f;
+    el.querySelector(".del").onclick=()=>{deck.splice(i,1);renderStudy();};
+    deckList.appendChild(el);
+  });
+}
+renderStudy();
+
+/* ---------- AI kart üretimi ---------- */
+let imgData=null,imgType=null;
+const genImg=document.getElementById("genImg");
+const genPhotoBtn=document.getElementById("genPhotoBtn");
+const genGo=document.getElementById("genGo");
+const genErr=document.getElementById("genErr");
+
+genPhotoBtn.onclick=()=>genImg.click();
+genImg.onchange=()=>{
+  const file=genImg.files[0];
+  if(!file)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    imgData=rd.result.split(",")[1];
+    imgType=file.type;
+    genPhotoBtn.classList.add("has");
+    document.getElementById("genPhotoLabel").textContent="Fotoğraf eklendi";
+  };
+  rd.readAsDataURL(file);
+};
+
+const GEN_PROMPT=`Sen bir eğitim asistanısın. Verilen konu, metin veya görselden 4-8 adet soru-cevap flashcard'ı üret.
+Kurallar:
+- Sorular kısa ve net, cevaplar mümkün olduğunca kısa olsun.
+- Türkçe yaz (yabancı dil kartıysa soru Türkçe yönergeli olabilir).
+- SADECE geçerli bir JSON dizisi döndür, başka hiçbir açıklama, ön söz veya Markdown yazma.
+Format: [{"on":"soru","arka":"cevap"}]`;
+
+genGo.onclick=async()=>{
+  const txt=document.getElementById("genInput").value.trim();
+  if(!txt&&!imgData)return;
+  genGo.disabled=true;genGo.textContent="Üretiliyor…";
+  genErr.style.display="none";
+  try{
+    let content;
+    if(imgData){
+      content=[
+        {type:"image",source:{type:"base64",media_type:imgType,data:imgData}},
+        {type:"text",text:GEN_PROMPT+(txt?"\n\nEk yönerge: "+txt:"")}
+      ];
+    }else{
+      content=GEN_PROMPT+"\n\nKonu/Metin:\n"+txt;
+    }
+    const key=(localStorage.getItem("odakla-key")||"").trim();
+    if(!key){throw new Error("nokey");}
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "x-api-key":key,
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      },
+      body:JSON.stringify({
+        model:"claude-sonnet-4-6",
+        max_tokens:1000,
+        messages:[{role:"user",content}]
+      })
+    });
+    const data=await res.json();
+    const raw=(data.content||[]).map(b=>b.type==="text"?b.text:"").join("\n");
+    const clean=raw.replace(/```json|```/g,"").trim();
+    const cards=JSON.parse(clean);
+    let added=0;
+    cards.forEach(c=>{
+      if(c.on&&c.arka){deck.push({f:String(c.on),b:String(c.arka),box:1,due:Date.now()});added++;}
+    });
+    if(!added)throw new Error("boş");
+    document.getElementById("genInput").value="";
+    imgData=null;imgType=null;
+    genPhotoBtn.classList.remove("has");
+    document.getElementById("genPhotoLabel").textContent="Fotoğraf";
+    renderStudy();
+  }catch(e){
+    genErr.style.display="block";
+    genErr.textContent= e.message==="nokey"
+      ? "AI üretim için aşağıya Claude API anahtarını yapıştır."
+      : "Kart üretilemedi — anahtarı ve bağlantıyı kontrol edip tekrar dene.";
+  }
+  genGo.disabled=false;genGo.textContent="Kart Üret";
+};
+
+
+
+
+/* ---------- kalıcı kayıt (kişisel sürüm) ---------- */
+const SAVE_KEY="odakla-v1";
+function saveAll(){
+  try{
+    localStorage.setItem(SAVE_KEY,JSON.stringify({
+      todos,habits,rewards,deck,rems,xp,pomos,myName,
+      week:weekNum(new Date())
+    }));
+  }catch(e){}
+}
+(function loadAll(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return;
+    const s=JSON.parse(raw);
+    if(s.week!==weekNum(new Date())) s.pomos=0; // yeni hafta: gökyüzü tazelenir
+    todos=s.todos||todos;
+    habits=s.habits||habits;
+    rewards=s.rewards||rewards;
+    deck=s.deck||deck;
+    rems=s.rems||rems;
+    xp=s.xp||0;
+    pomos=s.pomos||0;
+    myName=s.myName||null;
+    if(myName)lbSetup.style.display="none";
+    renderTodos();renderHabits();renderRewards();renderRems();
+    currentCard=null;renderStudy();
+    renderLevel();renderSky();paint();renderLeague();
+  }catch(e){}
+})();
+setInterval(saveAll,4000);
+window.addEventListener("beforeunload",saveAll);
+
+/* API anahtarı saklama */
+const apiKeyInput=document.getElementById("apiKey");
+apiKeyInput.value=localStorage.getItem("odakla-key")||"";
+apiKeyInput.addEventListener("change",()=>{
+  localStorage.setItem("odakla-key",apiKeyInput.value.trim());
+});
+</script>
+</body>
+</html>
